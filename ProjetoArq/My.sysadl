@@ -47,55 +47,63 @@ package SysADL.types {
 }
 
 Requirement ControleAcessoFR (RF01) {
-    text = "O sistema deve validar a entrada e saída de usuários em catracas eletrônicas via cartão RFID ou QR-Code."
-    derive DesempenhoNFR;
+    text = "O sistema deve validar a entrada e saída de usuários em catracas eletrônicas por meio de cartão RFID ou QR-Code, liberando ou bloqueando o acesso conforme a identificação apresentada."
+    derive DesempenhoNFR, SegurancaNFR;
 
     Requirement GestaoCreditosFR (RF02) {
-        text = "O sistema deve permitir a compra e recarga de créditos no cartão de identificação em máquinas de autoatendimento."
-        derive VendaAutomaticaItensFR, LiquidacaoFinalFR, SegurancaNFR;
+        text = "O sistema deve permitir a compra, recarga, consulta e atualização de créditos vinculados ao cartão de identificação do usuário em máquinas de autoatendimento."
+        derive VendaAutomaticaItensFR, LiquidacaoFinalFR, ConfiabilidadeNFR;
     }
 }
 
 Requirement VendaAutomaticaItensFR (RF03) {
-    text = "O sistema deve controlar a liberação de bebidas (latas/garrafas) e lanches prontos em máquinas automáticas após validação do saldo."
-    derive EscalabilidadeNFR;
+    text = "O sistema deve controlar a liberação de bebidas em lata, garrafas e lanches prontos em máquinas automáticas somente após a validação do saldo disponível."
+    derive EscalabilidadeNFR, DesempenhoNFR;
 
     Requirement DispensacaoVolumeFR (RF04) {
-        text = "O sistema deve controlar torneiras automáticas, permitindo a venda de bebidas por quantidade volumétrica exata."
+        text = "O sistema deve controlar torneiras automáticas, permitindo a venda de bebidas por volume, calculando o valor de acordo com a quantidade solicitada ou consumida."
     }
 
     Requirement PedidosSobDemandaFR (RF05) {
-        text = "O sistema deve registrar pedidos de lanches personalizados feitos em máquinas e gerenciar sua produção."
+        text = "O sistema deve registrar pedidos de lanches feitos sob demanda, associando cada pedido ao identificador do usuário e permitindo a retirada posterior no ponto de coleta."
         derive ValidacaoColetaFR;
     }
 }
 
 Requirement ValidacaoColetaFR (RF06) {
-    text = "O sistema deve liberar a entrega de lanches nos pontos de coleta apenas mediante a apresentação do cartão RFID/QR-Code."
+    text = "O sistema deve liberar a entrega de lanches em pontos de coleta somente após a validação do cartão RFID ou QR-Code associado ao pedido."
 }
 
 Requirement LiquidacaoFinalFR (RF07) {
-    text = "O sistema deve permitir o fechamento da conta e quitação de despesas remanescentes ao final do uso."
+    text = "O sistema deve permitir o fechamento da conta do usuário, realizando a quitação das despesas remanescentes e atualizando o saldo final."
 }
 
 Requirement EscalabilidadeNFR (RNF01) {
-    text = "O sistema deve suportar um grande fluxo de pessoas e múltiplas máquinas operando simultaneamente em arenas ou estádios."
+    text = "O sistema deve suportar grande fluxo de usuários e múltiplos dispositivos clientes operando simultaneamente em ambientes como bares, restaurantes, arenas ou estádios."
 }
 
 Requirement ConfiabilidadeNFR (RNF02) {
-    text = "O sistema deve garantir a operação contínua e a integridade do saldo do cliente, mesmo em cenários de alta concorrência."
+    text = "O sistema deve manter a integridade dos saldos, pedidos e transações mesmo em cenários de alta concorrência, falha parcial de dispositivos ou múltiplas operações simultâneas."
 }
 
 Requirement SegurancaNFR (RNF03) {
-    text = "As transações financeiras e o acesso físico devem ser protegidos contra fraudes e acessos não autorizados."
+    text = "O sistema deve proteger as transações financeiras, os dados de identificação e o acesso físico contra fraudes, acessos não autorizados e alterações indevidas."
 }
 
 Requirement ModificabilidadeNFR (RNF04) {
-    text = "A arquitetura deve permitir a instalação do sistema em diferentes configurações (restaurantes, bares ou estádios) com facilidade."
+    text = "A arquitetura deve permitir a inclusão, remoção ou substituição de dispositivos clientes, como catracas, totens, máquinas automáticas e pontos de coleta, com baixo impacto nos demais componentes."
 }
 
 Requirement DesempenhoNFR (RNF05) {
-    text = "O tempo de resposta para validação em catracas e liberação de produtos deve ser mínimo para evitar filas."
+    text = "O sistema deve apresentar baixo tempo de resposta nas operações de validação de acesso, autorização de venda e liberação de produtos, evitando filas e atrasos no atendimento."
+}
+
+Requirement DisponibilidadeNFR (RNF06) {
+    text = "O sistema deve permanecer operacional durante o funcionamento do estabelecimento, tolerando falhas isoladas em dispositivos clientes sem comprometer toda a operação."
+}
+
+Requirement PortabilidadeNFR (RNF07) {
+    text = "O sistema deve poder ser configurado e implantado em diferentes tipos de estabelecimentos, como restaurantes, bares, arenas e estádios."
 }
 
 package SysADL_ports {
@@ -110,36 +118,44 @@ package SysADL_ports {
         flow in StatusAcesso
     }
 
-    port def enviaCreditoOPT {
-        flow out Saldo
-    }
-
     port def solicitaLiquidacaoOPT {
         flow out ID_RFID
     }
 
-    port def statusOperacaoIPT {
-        flow in Boolean
+    port def solicitaLiquidacaoIPT {
+        flow in ID_RFID
     }
 
     port def requisicaoVendaOPT {
         flow out ID_RFID
     }
 
-    port def autorizaVendaIPT {
-        flow in Boolean
+    port def requisicaoVendaIPT {
+        flow in ID_RFID
     }
 
     port def fluxoVolumeOPT {
         flow out VolumeBebida
     }
 
+    port def fluxoVolumeIPT {
+        flow in VolumeBebida
+    }
+
     port def registroPedidoOPT {
         flow out ID_RFID
     }
 
+    port def registroPedidoIPT {
+        flow in ID_RFID
+    }
+
     port def validacaoColetaOPT {
         flow out ID_RFID
+    }
+
+    port def validacaoColetaIPT {
+        flow in ID_RFID
     }
 
     port def liberaEntregaIPT {
@@ -158,88 +174,153 @@ package SysADL_ports {
         flow in Saldo
     }
 
+    port def processaFinanceiroOPT {
+        flow out Saldo
+    }
+
     port def gestaoSaldoOPT {
         flow out Boolean
     }
-    
-    port def registroPedidoIPT {
-    	flow in ID_RFID
-	}
 
-	port def solicitaLiquidacaoIPT {
-	    flow in ID_RFID
-	}
-	
-	port def processaFinanceiroOPT {
-	    flow out Saldo
-	}
-	
-	port def autorizaVendaOPT {
-	    flow out Boolean
-	}
-	
-	port def statusOperacaoOPT {
-	    flow out Boolean
-	}
+    port def autorizaVendaIPT {
+        flow in Boolean
+    }
+
+    port def autorizaVendaOPT {
+        flow out Boolean
+    }
+
+    port def statusOperacaoIPT {
+        flow in Boolean
+    }
+
+    port def statusOperacaoOPT {
+        flow out Boolean
+    }
 }
 
 package SysADL_connectors {
 
     import SysADL_ports;
 
-    connector def controleAcessoCN {
+    /*
+     * Conectores externos no padrão cliente-servidor.
+     * Os componentes de fronteira atuam como clientes.
+     * O ServidorCentralCP recebe as requisições e retorna respostas.
+     */
+
+    connector def acessoClienteServidorCN {
         participants:
-            ~acesso : autorizaAcessoOPT;
-            ~comando : comandoAcessoIPT;
+            ~ cliente : saidaRFIDOPT;
+            ~ servidor : validaAcessoIPT;
     }
 
-    connector def identificacaoCN {
+    connector def respostaAcessoServidorClienteCN {
         participants:
-            ~ validarAcesso : validaAcessoIPT;
-            ~ leituraRFID : saidaRFIDOPT;
-            ~ liquidacao : solicitaLiquidacaoOPT;
-            ~ venda : requisicaoVendaOPT;
-            ~ pedido : registroPedidoOPT;
-            ~ coleta : validacaoColetaOPT;
+            ~ servidor : autorizaAcessoOPT;
+            ~ cliente : comandoAcessoIPT;
     }
 
-    connector def creditoCN {
+    connector def liquidacaoClienteServidorCN {
         participants:
-            ~ credito : enviaCreditoOPT;
-            ~ financeiro : processaFinanceiroIPT;
+            ~ cliente : solicitaLiquidacaoOPT;
+            ~ servidor : solicitaLiquidacaoIPT;
     }
 
-    connector def volumeCN {
+    connector def vendaClienteServidorCN {
         participants:
-            ~ volume : fluxoVolumeOPT;
-            ~ financeiro : processaFinanceiroIPT;
+            ~ cliente : requisicaoVendaOPT;
+            ~ servidor : requisicaoVendaIPT;
     }
 
-    connector def autorizacaoCN {
+    connector def volumeClienteServidorCN {
         participants:
-            ~ gestao : gestaoSaldoOPT;
-            ~ status : statusOperacaoIPT;
-            ~ autoriza : autorizaVendaIPT;
-            ~ liberacao : liberaEntregaIPT;
+            ~ cliente : fluxoVolumeOPT;
+            ~ servidor : fluxoVolumeIPT;
     }
-    
-    connector def pedidoCN {
-	    participants:
-	        ~ origem : registroPedidoOPT;
-	        ~ destino : registroPedidoIPT;
-	}
 
-	connector def liquidacaoCN {
-	    participants:
-	        ~ origem : solicitaLiquidacaoOPT;
-	        ~ destino : solicitaLiquidacaoIPT;
-	}
-	
-	connector def financeiroCN {
-	    participants:
-	        ~ origem : processaFinanceiroOPT;
-	        ~ destino : processaFinanceiroIPT;
-	}
+    connector def pedidoClienteServidorCN {
+        participants:
+            ~ cliente : registroPedidoOPT;
+            ~ servidor : registroPedidoIPT;
+    }
+
+    connector def coletaClienteServidorCN {
+        participants:
+            ~ cliente : validacaoColetaOPT;
+            ~ servidor : validacaoColetaIPT;
+    }
+
+    connector def autorizacaoVendaServidorClienteCN {
+        participants:
+            ~ servidor : autorizaVendaOPT;
+            ~ cliente : autorizaVendaIPT;
+    }
+
+    connector def autorizacaoColetaServidorClienteCN {
+        participants:
+            ~ servidor : statusOperacaoOPT;
+            ~ cliente : liberaEntregaIPT;
+    }
+
+    /*
+     * Conectores internos do servidor.
+     * O ServidorCentralCP encaminha as requisições para os componentes internos.
+     */
+
+    connector def acessoServidorInternoCN {
+        participants:
+            ~ origem : validaAcessoIPT;
+            ~ destino : validaAcessoIPT;
+    }
+
+    connector def respostaAcessoInternoCN {
+        participants:
+            ~ origem : autorizaAcessoOPT;
+            ~ destino : autorizaAcessoOPT;
+    }
+
+    connector def liquidacaoServidorInternoCN {
+        participants:
+            ~ origem : solicitaLiquidacaoIPT;
+            ~ destino : solicitaLiquidacaoIPT;
+    }
+
+    connector def vendaServidorInternoCN {
+        participants:
+            ~ origem : requisicaoVendaIPT;
+            ~ destino : requisicaoVendaOPT;
+    }
+
+    connector def volumeServidorInternoCN {
+        participants:
+            ~ origem : fluxoVolumeIPT;
+            ~ destino : fluxoVolumeOPT;
+    }
+
+    connector def pedidoServidorInternoCN {
+        participants:
+            ~ origem : registroPedidoIPT;
+            ~ destino : registroPedidoIPT;
+    }
+
+    connector def coletaServidorInternoCN {
+        participants:
+            ~ origem : validacaoColetaIPT;
+            ~ destino : validacaoColetaOPT;
+    }
+
+    connector def financeiroServidorInternoCN {
+        participants:
+            ~ origem : processaFinanceiroOPT;
+            ~ destino : processaFinanceiroIPT;
+    }
+
+    connector def consultaSaldoCN {
+        participants:
+            ~ origem : gestaoSaldoOPT;
+            ~ destino : gestaoSaldoOPT;
+    }
 }
 
 package SysADL_components {
@@ -248,50 +329,301 @@ package SysADL_components {
     import SysADL_ports;
 
     component def VendaBebidasComidasSystemCP {
-    configuration { components : leitor : LeitorIdentificacaoCP { using ports : leituraRFID : saidaRFIDOPT ; } catraca : CatracaCP { using ports : comando : comandoAcessoIPT ; } totem : TotemAutoAtendimentoCP { using ports :   liquidacao : solicitaLiquidacaoOPT ; } maquina : MaquinaItensCP { using ports :   solicitacaoVenda : requisicaoVendaOPT ; } torneira : TorneiraAutomaticaCP { using ports :   solicitacaoVolume : fluxoVolumeOPT ; }  coleta : PontoColetaCP { using ports :   solicitacaoColeta : validacaoColetaOPT ; }   transacao : ValidadorTransacaoCP { using ports : financeiro : processaFinanceiroIPT ;   saldoValidado : gestaoSaldoOPT ; }    ctrlColeta : ControladorColetaCP { using ports : validacaoColeta : validacaoColetaOPT ;   } repo : RepositorioTransacoesCP { using ports :    saldo : gestaoSaldoOPT ;  }  ControladorAcessoCP : ControladorAcessoCP { using ports : validacao : validaAcessoIPT ; autorizacaoAcesso : autorizaAcessoOPT ; }   pedidos : GerenciadorPedidosCP { using ports :   pedidoRecebido : registroPedidoIPT ;  } creditos : GerenciadorCreditoCP { using ports :      liquidacaoRecebida : solicitaLiquidacaoIPT ; } quiosque : QuiosquePedidoCP { using ports :   pedidoQuiosque : registroPedidoOPT ; } venda : ControladorVendaCP { using ports : pedidoVenda : requisicaoVendaOPT ;   saidaFinanceiraVenda : processaFinanceiroOPT ; } ControladorVolumeCP : ControladorVolumeCP { using ports : volumeSolicitado : fluxoVolumeOPT ;   saidaFinanceiraVolume : processaFinanceiroOPT ; } sistema : OrquestradorSistemaCP { using ports : entradaFinanceira : processaFinanceiroIPT ; saidaFinanceira : processaFinanceiroOPT ; } connectors :  c1 : identificacaoCN bindings leituraRFID = validacao ; c2 : controleAcessoCN bindings autorizacaoAcesso = comando ;    c6 : identificacaoCN bindings solicitacaoColeta = validacaoColeta ; c3 : pedidoCN bindings pedidoQuiosque = pedidoRecebido ; c4 : liquidacaoCN bindings liquidacao = liquidacaoRecebida ; c5 : identificacaoCN bindings solicitacaoVenda = pedidoVenda ;  c7 : volumeCN bindings solicitacaoVolume = volumeSolicitado ;  c11 : autorizacaoCN bindings saldoValidado = saldo ; c9 : financeiroCN bindings saidaFinanceiraVenda = entradaFinanceira ; c10 : financeiroCN bindings saidaFinanceiraVolume = entradaFinanceira ; c11 : financeiroCN bindings saidaFinanceira = financeiro ; } }
+        configuration {
+            components:
+
+                /*
+                 * CLIENTES
+                 * Componentes de fronteira responsáveis por interação física
+                 * com usuário, cartão, produto ou ponto de atendimento.
+                 */
+
+                leitor : LeitorIdentificacaoCP {
+                    using ports:
+                        leituraRFID : saidaRFIDOPT;
+                }
+
+                catraca : CatracaCP {
+                    using ports:
+                        comando : comandoAcessoIPT;
+                }
+
+                totem : TotemAutoAtendimentoCP {
+                    using ports:
+                        liquidacao : solicitaLiquidacaoOPT;
+                }
+
+                maquina : MaquinaItensCP {
+                    using ports:
+                        solicitacaoVenda : requisicaoVendaOPT;
+                        autorizacaoVendaRecebida : autorizaVendaIPT;
+                }
+
+                torneira : TorneiraAutomaticaCP {
+                    using ports:
+                        solicitacaoVolume : fluxoVolumeOPT;
+                        autorizacaoVolumeRecebida : autorizaVendaIPT;
+                }
+
+                quiosque : QuiosquePedidoCP {
+                    using ports:
+                        pedidoQuiosque : registroPedidoOPT;
+                }
+
+                pontoColeta : PontoColetaCP {
+                    using ports:
+                        solicitacaoColeta : validacaoColetaOPT;
+                        liberacaoEntrega : liberaEntregaIPT;
+                }
+
+                /*
+                 * SERVIDOR CENTRAL
+                 * Representa o lado servidor da arquitetura cliente-servidor.
+                 */
+
+                servidor : ServidorCentralCP {
+                    using ports:
+                        entradaAcesso : validaAcessoIPT;
+                        saidaAcesso : autorizaAcessoOPT;
+                        entradaLiquidacao : solicitaLiquidacaoIPT;
+                        entradaVenda : requisicaoVendaIPT;
+                        entradaVolume : fluxoVolumeIPT;
+                        entradaPedido : registroPedidoIPT;
+                        entradaColeta : validacaoColetaIPT;
+                        saidaFinanceira : processaFinanceiroOPT;
+                        autorizacaoVendaServidor : autorizaVendaOPT;
+                        statusOperacaoServidor : statusOperacaoOPT;
+                }
+
+                /*
+                 * COMPONENTES INTERNOS DO SERVIDOR
+                 * Executam regras de negócio, validações e persistência.
+                 */
+
+                controladorAcesso : ControladorAcessoCP {
+                    using ports:
+                        validacao : validaAcessoIPT;
+                        autorizacaoAcesso : autorizaAcessoOPT;
+                }
+
+                gerenciadorCredito : GerenciadorCreditoCP {
+                    using ports:
+                        liquidacaoRecebida : solicitaLiquidacaoIPT;
+                }
+
+                controladorVenda : ControladorVendaCP {
+                    using ports:
+                        pedidoVenda : requisicaoVendaOPT;
+                        saidaFinanceiraVenda : processaFinanceiroOPT;
+                }
+
+                controladorVolume : ControladorVolumeCP {
+                    using ports:
+                        volumeSolicitado : fluxoVolumeOPT;
+                        saidaFinanceiraVolume : processaFinanceiroOPT;
+                }
+
+                gerenciadorPedidos : GerenciadorPedidosCP {
+                    using ports:
+                        pedidoRecebido : registroPedidoIPT;
+                }
+
+                controladorColeta : ControladorColetaCP {
+                    using ports:
+                        validacaoColeta : validacaoColetaOPT;
+                }
+
+                validadorTransacao : ValidadorTransacaoCP {
+                    using ports:
+                        financeiro : processaFinanceiroIPT;
+                        saldoValidado : gestaoSaldoOPT;
+                }
+
+                repositorio : RepositorioTransacoesCP {
+                    using ports:
+                        saldo : gestaoSaldoOPT;
+                }
+
+            connectors:
+
+                /*
+                 * CONEXÕES CLIENTE -> SERVIDOR
+                 */
+
+                c1 : acessoClienteServidorCN
+                    bindings leituraRFID = entradaAcesso;
+
+                c2 : respostaAcessoServidorClienteCN
+                    bindings saidaAcesso = comando;
+
+                c3 : liquidacaoClienteServidorCN
+                    bindings liquidacao = entradaLiquidacao;
+
+                c4 : vendaClienteServidorCN
+                    bindings solicitacaoVenda = entradaVenda;
+
+                c5 : volumeClienteServidorCN
+                    bindings solicitacaoVolume = entradaVolume;
+
+                c6 : pedidoClienteServidorCN
+                    bindings pedidoQuiosque = entradaPedido;
+
+                c7 : coletaClienteServidorCN
+                    bindings solicitacaoColeta = entradaColeta;
+
+                c8 : autorizacaoVendaServidorClienteCN
+                    bindings autorizacaoVendaServidor = autorizacaoVendaRecebida;
+
+                c9 : autorizacaoVendaServidorClienteCN
+                    bindings autorizacaoVendaServidor = autorizacaoVolumeRecebida;
+
+                c10 : autorizacaoColetaServidorClienteCN
+                    bindings statusOperacaoServidor = liberacaoEntrega;
+
+                /*
+                 * CONEXÕES INTERNAS DO SERVIDOR
+                 */
+
+                c11 : acessoServidorInternoCN
+                    bindings entradaAcesso = validacao;
+
+                c12 : respostaAcessoInternoCN
+                    bindings autorizacaoAcesso = saidaAcesso;
+
+                c13 : liquidacaoServidorInternoCN
+                    bindings entradaLiquidacao = liquidacaoRecebida;
+
+                c14 : vendaServidorInternoCN
+                    bindings entradaVenda = pedidoVenda;
+
+                c15 : volumeServidorInternoCN
+                    bindings entradaVolume = volumeSolicitado;
+
+                c16 : pedidoServidorInternoCN
+                    bindings entradaPedido = pedidoRecebido;
+
+                c17 : coletaServidorInternoCN
+                    bindings entradaColeta = validacaoColeta;
+
+                c18 : financeiroServidorInternoCN
+                    bindings saidaFinanceiraVenda = financeiro;
+
+                c19 : financeiroServidorInternoCN
+                    bindings saidaFinanceiraVolume = financeiro;
+
+                c20 : financeiroServidorInternoCN
+                    bindings saidaFinanceira = financeiro;
+
+                c21 : consultaSaldoCN
+                    bindings saldoValidado = saldo;
+        }
+    }
+
+    /*
+     * COMPONENTE SERVIDOR
+     */
+
+    component def ServidorCentralCP {
+        ports:
+            entradaAcesso : validaAcessoIPT;
+            saidaAcesso : autorizaAcessoOPT;
+            entradaLiquidacao : solicitaLiquidacaoIPT;
+            entradaVenda : requisicaoVendaIPT;
+            entradaVolume : fluxoVolumeIPT;
+            entradaPedido : registroPedidoIPT;
+            entradaColeta : validacaoColetaIPT;
+            saidaFinanceira : processaFinanceiroOPT;
+            autorizacaoVendaServidor : autorizaVendaOPT;
+            statusOperacaoServidor : statusOperacaoOPT;
+    }
+
+    /*
+     * COMPONENTES INTERNOS DO SERVIDOR
+     */
 
     component def ControladorAcessoCP {
-    ports :  validacao : validaAcessoIPT ; autorizacaoAcesso : autorizaAcessoOPT ; }
+        ports:
+            validacao : validaAcessoIPT;
+            autorizacaoAcesso : autorizaAcessoOPT;
+    }
 
     component def GerenciadorCreditoCP {
-    ports :      liquidacaoRecebida : solicitaLiquidacaoIPT ; }
+        ports:
+            liquidacaoRecebida : solicitaLiquidacaoIPT;
+    }
 
     component def ValidadorTransacaoCP {
-    ports : financeiro : processaFinanceiroIPT ;   saldoValidado : gestaoSaldoOPT ; }
+        ports:
+            financeiro : processaFinanceiroIPT;
+            saldoValidado : gestaoSaldoOPT;
+    }
 
     component def ControladorVendaCP {
-    ports : pedidoVenda : requisicaoVendaOPT ;    saidaFinanceiraVenda : processaFinanceiroOPT ; }
+        ports:
+            pedidoVenda : requisicaoVendaOPT;
+            saidaFinanceiraVenda : processaFinanceiroOPT;
+    }
 
     component def ControladorVolumeCP {
-    ports : volumeSolicitado : fluxoVolumeOPT ;    saidaFinanceiraVolume : processaFinanceiroOPT ; }
+        ports:
+            volumeSolicitado : fluxoVolumeOPT;
+            saidaFinanceiraVolume : processaFinanceiroOPT;
+    }
 
     component def GerenciadorPedidosCP {
-    ports :      pedidoRecebido : registroPedidoIPT ;  }
+        ports:
+            pedidoRecebido : registroPedidoIPT;
+    }
 
     component def ControladorColetaCP {
-    ports : validacaoColeta : validacaoColetaOPT ;   }
+        ports:
+            validacaoColeta : validacaoColetaOPT;
+    }
 
     component def RepositorioTransacoesCP {
-    ports :    saldo : gestaoSaldoOPT ;  }
+        ports:
+            saldo : gestaoSaldoOPT;
+    }
+
+    /*
+     * COMPONENTES CLIENTES
+     */
 
     boundary component def LeitorIdentificacaoCP {
-    ports : leituraRFID : saidaRFIDOPT ; }
+        ports:
+            leituraRFID : saidaRFIDOPT;
+    }
 
     boundary component def CatracaCP {
-    ports : comando : comandoAcessoIPT ; }
+        ports:
+            comando : comandoAcessoIPT;
+    }
 
     boundary component def TotemAutoAtendimentoCP {
-    ports :   liquidacao : solicitaLiquidacaoOPT ; }
+        ports:
+            liquidacao : solicitaLiquidacaoOPT;
+    }
 
     boundary component def MaquinaItensCP {
-    ports :   solicitacaoVenda : requisicaoVendaOPT ; }
+        ports:
+            solicitacaoVenda : requisicaoVendaOPT;
+            autorizacaoVendaRecebida : autorizaVendaIPT;
+    }
 
     boundary component def TorneiraAutomaticaCP {
-    ports :   solicitacaoVolume : fluxoVolumeOPT ; }
+        ports:
+            solicitacaoVolume : fluxoVolumeOPT;
+            autorizacaoVolumeRecebida : autorizaVendaIPT;
+    }
 
     boundary component def QuiosquePedidoCP {
-    ports :    pedidoQuiosque : registroPedidoOPT ; }
+        ports:
+            pedidoQuiosque : registroPedidoOPT;
+    }
 
     boundary component def PontoColetaCP {
-    ports :   solicitacaoColeta : validacaoColetaOPT ; }
-component def OrquestradorSistemaCP { ports : entradaFinanceira : processaFinanceiroIPT ; saidaFinanceira : processaFinanceiroOPT ; } }
+        ports:
+            solicitacaoColeta : validacaoColetaOPT;
+            liberacaoEntrega : liberaEntregaIPT;
+    }
+}
