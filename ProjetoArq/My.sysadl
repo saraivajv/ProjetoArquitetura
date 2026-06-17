@@ -46,66 +46,6 @@ package SysADL.types {
     }
 }
 
-Requirement ControleAcessoFR (RF01) {
-    text = "O sistema deve validar a entrada e saída de usuários em catracas eletrônicas por meio de cartão RFID ou QR-Code, liberando ou bloqueando o acesso conforme a identificação apresentada."
-    derive DesempenhoNFR, SegurancaNFR;
-
-    Requirement GestaoCreditosFR (RF02) {
-        text = "O sistema deve permitir a compra, recarga, consulta e atualização de créditos vinculados ao cartão de identificação do usuário em máquinas de autoatendimento."
-        derive VendaAutomaticaItensFR, LiquidacaoFinalFR, ConfiabilidadeNFR;
-    }
-}
-
-Requirement VendaAutomaticaItensFR (RF03) {
-    text = "O sistema deve controlar a liberação de bebidas em lata, garrafas e lanches prontos em máquinas automáticas somente após a validação do saldo disponível."
-    derive EscalabilidadeNFR, DesempenhoNFR;
-
-    Requirement DispensacaoVolumeFR (RF04) {
-        text = "O sistema deve controlar torneiras automáticas, permitindo a venda de bebidas por volume, calculando o valor de acordo com a quantidade solicitada ou consumida."
-    }
-
-    Requirement PedidosSobDemandaFR (RF05) {
-        text = "O sistema deve registrar pedidos de lanches feitos sob demanda, associando cada pedido ao identificador do usuário e permitindo a retirada posterior no ponto de coleta."
-        derive ValidacaoColetaFR;
-    }
-}
-
-Requirement ValidacaoColetaFR (RF06) {
-    text = "O sistema deve liberar a entrega de lanches em pontos de coleta somente após a validação do cartão RFID ou QR-Code associado ao pedido."
-}
-
-Requirement LiquidacaoFinalFR (RF07) {
-    text = "O sistema deve permitir o fechamento da conta do usuário, realizando a quitação das despesas remanescentes e atualizando o saldo final."
-}
-
-Requirement EscalabilidadeNFR (RNF01) {
-    text = "O sistema deve suportar grande fluxo de usuários e múltiplos dispositivos clientes operando simultaneamente em ambientes como bares, restaurantes, arenas ou estádios."
-}
-
-Requirement ConfiabilidadeNFR (RNF02) {
-    text = "O sistema deve manter a integridade dos saldos, pedidos e transações mesmo em cenários de alta concorrência, falha parcial de dispositivos ou múltiplas operações simultâneas."
-}
-
-Requirement SegurancaNFR (RNF03) {
-    text = "O sistema deve proteger as transações financeiras, os dados de identificação e o acesso físico contra fraudes, acessos não autorizados e alterações indevidas."
-}
-
-Requirement ModificabilidadeNFR (RNF04) {
-    text = "A arquitetura deve permitir a inclusão, remoção ou substituição de dispositivos clientes, como catracas, totens, máquinas automáticas e pontos de coleta, com baixo impacto nos demais componentes."
-}
-
-Requirement DesempenhoNFR (RNF05) {
-    text = "O sistema deve apresentar baixo tempo de resposta nas operações de validação de acesso, autorização de venda e liberação de produtos, evitando filas e atrasos no atendimento."
-}
-
-Requirement DisponibilidadeNFR (RNF06) {
-    text = "O sistema deve permanecer operacional durante o funcionamento do estabelecimento, tolerando falhas isoladas em dispositivos clientes sem comprometer toda a operação."
-}
-
-Requirement PortabilidadeNFR (RNF07) {
-    text = "O sistema deve poder ser configurado e implantado em diferentes tipos de estabelecimentos, como restaurantes, bares, arenas e estádios."
-}
-
 package SysADL_ports {
 
     import SysADL.types;
@@ -326,7 +266,7 @@ package SysADL_connectors {
 package SysADL_components {
 
     import SysADL_connectors;
-    import SysADL_ports;
+    import SysADL_ports; import SysADL.types ;
 
     component def VendaBebidasComidasSystemCP {
         configuration {
@@ -626,4 +566,4 @@ package SysADL_components {
             solicitacaoColeta : validacaoColetaOPT;
             liberacaoEntrega : liberaEntregaIPT;
     }
-}
+activity def ServidorCentralAC ( entradaAcesso : ID_RFID ) ( entradaVolume : VolumeBebida ) ( entradaPedido : ID_RFID ) ( entradaVenda : ID_RFID ) ( entradaColeta : ID_RFID ) ( entradaLiquidacao : ID_RFID ) : ( saidaAcesso : StatusAcesso , autorizacaoVenda : Boolean , statusOperacao : Boolean , saidaFinanceira : Saldo ) { body { actions : AvaliarRequisicaoAN : AvaliarRequisicaoAN { using pins : entradaAcesso : ID_RFID ; entradaVolume : VolumeBebida ; entradaPedido : ID_RFID ; entradaVenda : ID_RFID ; entradaColeta : ID_RFID ; entradaLiquidacao : ID_RFID ; } ValidarTransacaoAN : ValidarTransacaoAN { using pins : dadosRequisicao : String ; } delegate entradaAcesso to entradaAcesso delegate entradaVolume to entradaVolume delegate entradaPedido to entradaPedido delegate entradaVenda to entradaVenda delegate entradaColeta to entradaColeta delegate entradaLiquidacao to entradaLiquidacao flow from AvaliarRequisicaoAN to dadosRequisicao } } activity def ControladorAcessoAC ( validacao : ID_RFID ) : ( autorizacao : StatusAcesso ) { body { actions : LerDadosAN : LerDadosAN { using pins : validacao : ID_RFID ; } RequisitarAnaliseAN : RequisitarAnaliseAN { using pins : idLido : ID_RFID ; } ComandarBloqueioAN : ComandarBloqueioAN { using pins : autorizacao : StatusAcesso ; } delegate validacao to validacao flow from LerDadosAN to idLido flow from RequisitarAnaliseAN to autorizacao delegate autorizacao to ComandarBloqueioAN } } activity def ControladorVolumeAC ( pagamentoAutorizado : Boolean ) : ( saidaFinanceiro : Saldo , volumeLiberado : VolumeBebida ) { body { actions : ReceberLiberacaoAN : ReceberLiberacaoAN { using pins : pagamentoAutorizado : Boolean ; } MedirVolumeAN : MedirVolumeAN { using pins : sinalAbertura : Boolean ; } CalcularCustoAN : CalcularCustoAN { using pins : volumeLiberado : VolumeBebida ; } delegate pagamentoAutorizado to pagamentoAutorizado flow from ReceberLiberacaoAN to sinalAbertura delegate volumeLiberado to MedirVolumeAN flow from MedirVolumeAN to volumeLiberado delegate saidaFinanceiro to CalcularCustoAN } } action def LerDadosAN ( validacao : ID_RFID ) : ID_RFID { } action def RequisitarAnaliseAN ( idLido : ID_RFID ) : StatusAcesso { } action def ComandarBloqueioAN ( autorizacao : StatusAcesso ) : StatusAcesso { } action def ReceberLiberacaoAN ( pagamentoAutorizado : Boolean ) : Boolean { } action def MedirVolumeAN ( sinalAbertura : Boolean ) : VolumeBebida { } action def CalcularCustoAN ( volumeLiberado : VolumeBebida ) : Saldo { } action def AvaliarRequisicaoAN ( entradaAcesso : ID_RFID , entradaVolume : VolumeBebida , entradaPedido : ID_RFID , entradaVenda : ID_RFID , entradaColeta : ID_RFID , entradaLiquidacao : ID_RFID ) : String { } action def ValidarTransacaoAN ( dadosRequisicao : String ) : String { } action def encaminharRespostaStatusAcessoAN ( resultadoProcessamento : String ) : StatusAcesso { } action def EncaminharRespostaAutorizacaoVendaAN ( resultadoProcessamento : String ) : Boolean { } action def EncaminharRespostaStatusOperacaoAN ( resultadoProcessamento : String ) : Boolean { } action def EncaminharRespostaSaidaFinanceiraAN ( resultadoProcessamento : String ) : Saldo { } }
